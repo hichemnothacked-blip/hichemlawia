@@ -23,8 +23,8 @@ const __dirname = path.dirname(__filename);
 
 // --- PRE-STARTUP CHECK ---
 // This is a critical check to ensure the server doesn't start with a fatal configuration error.
-if (!process.env.SAMURAI_API_KEY) {
-  throw new Error("FATAL ERROR: SAMURAI_API_KEY environment variable is not set.");
+if (!process.env.AIML_API_KEY) {
+  throw new Error("FATAL ERROR: AIML_API_KEY environment variable is not set.");
 }
 
 // --- 4. Middleware ---
@@ -47,7 +47,7 @@ app.post('/ask', async (req, res) => {
       return res.status(400).json({ error: 'Question or Image URL is required.' });
     }
 
-    const model = 'gemini-2.5-pro'; // The model name for the new API
+    const model = 'gpt-4o'; // Using GPT-4o via AIMLAPI, which supports images
     let messages;
 
     // Prepare messages for the API call, handling images if provided
@@ -67,11 +67,11 @@ app.post('/ask', async (req, res) => {
     }
 
     // Call the external Samurai API using fetch
-    const apiResponse = await fetch('https://api.samuraiapi.in/v1/chat/completions', {
+    const apiResponse = await fetch('https://api.aimlapi.com/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.SAMURAI_API_KEY}`
+        'Authorization': `Bearer ${process.env.AIML_API_KEY}`
       },
       body: JSON.stringify({
         model: model,
@@ -93,7 +93,7 @@ app.post('/ask', async (req, res) => {
     res.json({ answer: answer });
 
   } catch (error) {
-    console.error('Error calling Samurai API:', error);
+    console.error('Error calling AIMLAPI:', error);
     res.status(500).json({ error: 'Failed to get a response from the AI.' });
   }
 });
